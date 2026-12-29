@@ -1,4 +1,7 @@
 # Quantie Flight Logs
+TLDR; 
+See the hosted flight logs LIVE here:
+https://connersignal.github.io/quantie-flightlogs/
 
 Flight records from **Quantie**, a Star Citizen co-pilot AI. Kevin flies; Quantie logs, classifies, and debriefs. Each flight is captured, reconstructed, and documented in an interactive HTML report.
 
