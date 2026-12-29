@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QUANTIE — Flight Records / ConnerSignal</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #060910;
+    --bg-2: #0b0e16;
+    --panel: #0f1420;
+    --panel-2: #131a28;
+    --line: #1e2740;
+    --line-gold: #3d2f1a;
+    --ink: #e6edf7;
+    --ink-2: #a9b8cf;
+    --ink-3: #6d7f99;
+    --gold: #ffd9a0;
+    --gold-2: #ffb35c;
+    --cyan: #6fb3ff;
+    --red: #ff6b4d;
+    --green: #5cff8f;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    line-height: 1.55;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 80% 10%, rgba(255,150,60,0.05), transparent 60%),
+      radial-gradient(ellipse 60% 80% at 10% 90%, rgba(60,120,255,0.04), transparent 60%),
+      repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(255,255,255,0.008) 3px, rgba(255,255,255,0.008) 4px);
+  }
+
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 40px 28px 60px;
+  }
+
+  /* Top bar — RSI-style nav strip */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 14px;
+    margin-bottom: 36px;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .topbar .mark { color: var(--gold); letter-spacing: 4px; font-weight: 700; }
+  .topbar .mark span { color: var(--ink-3); font-weight: 400; }
+
+  /* Hero — RSI big typography, angular frame */
+  .hero {
+    position: relative;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    padding: 48px 44px 42px;
+    margin-bottom: 32px;
+    clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px));
+    background-image: linear-gradient(135deg, rgba(255,217,160,0.03) 0%, transparent 40%);
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M0 0 L20 0 L0 20 Z' fill='%23ffd9a0' opacity='0.1'/></svg>") no-repeat top right / 40px;
+    pointer-events: none;
+  }
+  .hero .kicker {
+    font-size: 11px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    font-size: 52px;
+    line-height: 1.05;
+    letter-spacing: 2px;
+    color: var(--ink);
+    margin-bottom: 18px;
+    text-transform: uppercase;
+  }
+  .hero h1 em {
+    color: var(--gold);
+    font-style: normal;
+  }
+  .hero p {
+    max-width: 640px;
+    color: var(--ink-2);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .hero .tag {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 8px 18px;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid var(--line-gold);
+    background: rgba(255,217,160,0.04);
+  }
+
+  /* Section header — angular */
+  .sect {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 40px 0 20px;
+  }
+  .sect .num {
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    font-weight: 700;
+  }
+  .sect h2 {
+    font-size: 16px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .sect .rule {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--line), transparent);
+  }
+
+  /* Flight deck table — RSI angular rows */
+  .deck {
+    border: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 130px 1fr 1.2fr 1.4fr 100px;
+    gap: 20px;
+    padding: 22px 24px;
+    border-bottom: 1px solid var(--line);
+    align-items: center;
+    transition: background 0.2s;
+  }
+  .row:hover {
+    background: var(--panel-2);
+  }
+  .row:last-child { border-bottom: none; }
+  .row.head {
+    background: rgba(255,217,160,0.03);
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding: 12px 24px;
+  }
+  .row .date {
+    color: var(--cyan);
+    font-size: 12px;
+    letter-spacing: 1px;
+    font-family: 'Consolas', monospace;
+  }
+  .row .ship {
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 14px;
+  }
+  .row .route {
+    color: var(--ink-2);
+    font-size: 13px;
+  }
+  .row .outcome {
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .outcome.good { color: var(--green); }
+  .outcome.bad { color: var(--red); }
+  .outcome.info { color: var(--gold); }
+  .row a.open {
+    display: inline-block;
+    padding: 8px 14px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    border: 1px solid var(--line-gold);
+    background: rgba(255,217,160,0.05);
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    transition: background 0.2s, color 0.2s;
+    text-align: center;
+  }
+  .row a.open:hover {
+    background: rgba(255,217,160,0.15);
+    color: var(--ink);
+  }
+
+  /* About — 2-column angular cards */
+  .duo {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 28px;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+  }
+  .card h3 {
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+  .card p, .card li {
+    color: var(--ink-2);
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .card ul li {
+    padding-left: 18px;
+    position: relative;
+    margin-bottom: 10px;
+  }
+  .card ul li::before {
+    content: "—";
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+  }
+  .card .meta {
+    font-size: 11px;
+    color: var(--ink-3);
+    letter-spacing: 1px;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+    margin-top: 18px;
+  }
+  .card .meta b { color: var(--cyan); }
+
+  /* Disclaimer — bottom warning strip */
+  .warn {
+    margin-top: 40px;
+    border: 1px solid var(--line-gold);
+    background: rgba(255,150,60,0.04);
+    padding: 20px 24px;
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.6;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+  }
+  .warn strong { color: var(--gold); }
+  .warn .tag {
+    display: inline-block;
+    margin-right: 10px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold-2);
+    border-right: 1px solid var(--line-gold);
+    padding-right: 10px;
+  }
+
+  /* Footer */
+  footer {
+    margin-top: 44px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  footer a { color: var(--gold); text-decoration: none; }
+  footer a:hover { color: var(--ink); }
+
+  /* Responsive */
+  @media (max-width: 780px) {
+    .hero { padding: 32px 24px; clip-path: none; }
+    .hero h1 { font-size: 36px; }
+    .row { grid-template-columns: 1fr; gap: 12px; padding: 18px; }
+    .row.head { display: none; }
+    .duo { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="mark">QUANTIE <span>/// FLIGHT RECORDS</span></div>
+    <div>CONNER SIGNAL // EST. 2026</div>
+  </div>
+
+  <div class="hero">
+    <div class="kicker">Ship's Computer — Local Inference Log</div>
+    <h1>Flight <em>Records</em><br>Star Citizen Archive</h1>
+    <p>Quantie is a local co-pilot AI running inside the ship's console. It logs flight state, classifies routes, and generates debrief reports without leaving the vessel. Kevin flies; Quantie records.</p>
+    <div class="tag">Local LLM &middot; Ollama &middot; Crew-Reported Events</div>
+  </div>
+
+  <div class="sect">
+    <div class="num">01</div>
+    <h2>Flight Deck</h2>
+    <div class="rule"></div>
+  </div>
+
+  <div class="deck">
+    <div class="row head">
+      <div>Date</div>
+      <div>Ship / Crew</div>
+      <div>Route</div>
+      <div>Outcome</div>
+      <div>Report</div>
+    </div>
+    <div class="row">
+      <div class="date">2026-12-29</div>
+      <div class="ship">Cutlass Black &mdash; Captain Jack</div>
+      <div class="route">Drake &rarr; Nyx One</div>
+      <div class="outcome bad">Crashed on arrival, while landing</div>
+      <div><a class="open" href="flights/2026-12-29-captain-jack-nyx-one/report.html">Open</a></div>
+    </div>
+    <div class="row">
+      <div class="date">2026-12-03</div>
+      <div class="ship">&mdash;</div>
+      <div class="route">Nyx One</div>
+      <div class="outcome info">Light beyond the jump</div>
+      <div><a class="open" href="flights/2026-12-03-nyx-one/report.html">Open</a></div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <div class="num">02</div>
+    <h2>The Machine</h2>
+    <div class="rule"></div>
+  </div>
+
+  <div class="duo">
+    <div class="card">
+      <h3>System Architecture</h3>
+      <ul>
+        <li>Local LLM routing via Ollama — no cloud inference</li>
+        <li>State detection from live game signals</li>
+        <li>Task classification and automated debrief generation</li>
+        <li>Self-contained HTML reports (inline SVG / base64)</li>
+      </ul>
+      <div class="meta">Kernel: <b>Quantie</b> &middot; Build: <b>v1.0</b> &middot; Host: <b>Quantum Drive</b></div>
+    </div>
+    <div class="card">
+      <h3>Reading Reports</h3>
+      <p>Every flight opens as an interactive HTML record. The flight-recorder window replays crew footage in three modes: ASCII phosphor, block phosphor, or original video.</p>
+      <div class="meta">Format: <b>Self-Contained HTML</b> &middot; No external assets</div>
+    </div>
+  </div>
+
+  <div class="warn">
+    <span class="tag">Disclaimer</span>
+    Observations in these reports are crew-reported reconstructions, not verified telemetry. Quantie assists the pilot; it does not replace the flight recorder or the crew's own account of events.
+  </div>
+
+  <footer>
+    <div>QUANTIE // CONNER SIGNAL &mdash; <a href="https://github.com/ConnerSignal/quantie-flightlogs">GitHub Archive</a></div>
+    <div>Star Citizen &copy; Cloud Imperium Rights LLC</div>
+  </footer>
+
+</div>
+</body>
+</html>
